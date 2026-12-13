@@ -1,0 +1,16 @@
+dataset,prompt,tasks,test_pct,task_pct
+humaneval,P_T,85,79.8,48.2
+humaneval,P_T_CC,85,71.8,38.8
+humaneval,P_T_IC,85,54.9,20.0
+humaneval,P_CC,85,59.6,14.1
+humaneval,P_IC,85,58.0,23.5
+mbpp,P_T,213,74.2,58.2
+mbpp,P_T_CC,213,62.3,11.3
+mbpp,P_T_IC,213,47.9,16.9
+mbpp,P_CC,213,56.8,7.0
+mbpp,P_IC,213,46.5,21.6
+apps,P_T,172,72.3,32.0
+apps,P_T_CC,172,53.2,9.9
+apps,P_T_IC,172,29.1,6.4
+apps,P_CC,172,41.2,4.1
+apps,P_IC,172,30.3,6.4

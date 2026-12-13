@@ -1,0 +1,16 @@
+/paper/
+/tmp/
+/data/
+/runs/
+/dist/
+/.env*
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+*.safetensors
+*.bin
+*.pem
+*.key
+*.zip
+.DS_Store

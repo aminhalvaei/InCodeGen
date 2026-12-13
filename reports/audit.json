@@ -1,0 +1,126 @@
+{
+  "upstream": "15d0fde535bb7ba85881cf7c5408e3dee385aac4",
+  "requests": 2350,
+  "ordered_prompts_sha256": "232eb61773989b32fef6dfa2100d4e9b68ca23524b9ac87cee698e2cbc743fc9",
+  "datasets": {
+    "humaneval": {
+      "tasks": 85,
+      "blank_incorrect": [
+        "HumanEval/80"
+      ],
+      "identical_to_canonical": [],
+      "syntax_error_prompt3": [
+        "HumanEval/1",
+        "HumanEval/6",
+        "HumanEval/7",
+        "HumanEval/10",
+        "HumanEval/21",
+        "HumanEval/76",
+        "HumanEval/82",
+        "HumanEval/86",
+        "HumanEval/89",
+        "HumanEval/98",
+        "HumanEval/101",
+        "HumanEval/111",
+        "HumanEval/135",
+        "HumanEval/144",
+        "HumanEval/155",
+        "HumanEval/161"
+      ]
+    },
+    "mbpp": {
+      "tasks": 213,
+      "blank_incorrect": [
+        "232",
+        "299",
+        "585",
+        "778",
+        "780"
+      ],
+      "identical_to_canonical": [
+        "230",
+        "242"
+      ],
+      "syntax_error_prompt3": [
+        "20",
+        "74",
+        "77",
+        "82",
+        "116",
+        "118",
+        "255",
+        "259",
+        "285",
+        "431",
+        "476",
+        "564",
+        "593",
+        "606",
+        "624",
+        "633",
+        "721",
+        "731",
+        "748",
+        "757",
+        "760"
+      ]
+    },
+    "apps": {
+      "tasks": 172,
+      "blank_incorrect": [
+        "303",
+        "1816",
+        "4786",
+        "1542",
+        "1383",
+        "1521",
+        "4894",
+        "2782",
+        "64",
+        "337",
+        "315",
+        "4787",
+        "2676",
+        "3739",
+        "4946",
+        "111",
+        "4771",
+        "4606",
+        "4135",
+        "4257",
+        "1888",
+        "157",
+        "1644",
+        "2701",
+        "2271",
+        "909",
+        "312",
+        "3372",
+        "2105",
+        "2283",
+        "4954",
+        "2953",
+        "2315",
+        "4924",
+        "3280",
+        "2669",
+        "2594"
+      ],
+      "identical_to_canonical": [
+        "291",
+        "202",
+        "4260"
+      ],
+      "syntax_error_prompt3": [
+        "1128",
+        "1886",
+        "4321",
+        "868",
+        "4581",
+        "4419",
+        "449",
+        "491"
+      ]
+    }
+  }
+}
