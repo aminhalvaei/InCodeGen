@@ -1,0 +1,21 @@
+name: Replication checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check pinned data and prompt hashes
+        run: python -m rq11.study
+      - name: Build isolated evaluator
+        run: docker build -t rq11-evaluator:local evaluator
+      - name: Test metrics and synthetic examples only
+        env:
+          RQ11_DOCKER: "1"
+        run: python -m unittest discover -s tests -v
