@@ -14,3 +14,6 @@ __pycache__/
 *.key
 *.zip
 .DS_Store
+
+
+/incoenv
