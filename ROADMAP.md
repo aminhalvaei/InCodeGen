@@ -79,6 +79,33 @@ The evaluator sends code over stdin to one restricted container per response. It
 
 Check `runs/pilot/partial.csv` and `runs/pilot/scores/`. Hand-check several simple assertions per dataset against the correct function and verify the nonempty suite rule. Include one failed assertion and a case with no assertions if present. Investigate timeouts, missing imports and broken extraction. Fix protocol issues before committing to a full run. If settings change, start a new run.
 
+## Batch benchmark
+
+The [pilot results](reports/pilot.md) are ready. The next step is a GPU trial. Use a fresh private Colab or Kaggle runtime with [benchmark.ipynb](notebooks/benchmark.ipynb) and `rq11-benchmark.zip`. To rebuild the archive from your current working files use the command below. It excludes data, saved responses, credentials and weights.
+
+```sh
+python -m rq11.package_benchmark
+```
+
+The notebook compares single-prompt and batched inference on the 15 pilot prompts plus the longest input. Run the default 128-token screen first. On a T4, try batch size two. On the intended 48 GB GPU, try 2, 4, 8 and 16. The benchmark records throughput, PyTorch peak allocated memory, and which decoded outputs and extracted blocks changed. It stops on GPU memory exhaustion. Download `benchmark-128.json` even if a larger batch fails.
+
+Repeat with 1,024 tokens for a candidate batch size on the intended hardware before scaling up. Compare full-length outputs and review every difference. For strict comparability, retain batch size one if results change. The 16 prompts cannot guarantee equality across the full dataset. Keep changed configurations in separate folders.
+
+Equivalent commands for a GPU server with CUDA PyTorch, project dependencies and verified inputs follow. The second command illustrates testing size four. Use a size that passed the short trial.
+
+```sh
+python -m rq11.batch benchmark --sizes 2 4 8 16 --tokens 128 --run runs/screen
+python -m rq11.batch benchmark --sizes 4 --tokens 1024 --run runs/check-full-length
+```
+
+After validating a size, the following example runs ten full-length batches. Repeat to resume or remove `--batches 10` to process the remaining grid.
+
+```sh
+python -m rq11.batch generate --run runs/batched --batch-size 4 --batches 10
+```
+
+The generator sorts by decreasing token count to limit padding, so the longest inputs come first. It preserves fixed batch membership across restarts. A partially saved batch is regenerated, keeping its existing records. Keep one writer, the same software and GPU model, and the same batch size. Each record's `seconds` is its share of batch generation time. Back up the entire run directory. The regular scorer accepts this layout with `--run runs/batched`. The following section covers the original single-prompt alternative.
+
 ## 4. Generate and evaluate the full grid
 
 Set `name = "full"` in the notebook and start with a budget of 25–50 responses per session. Export `full.zip` frequently. Restore the **whole** previous archive on the next session. Running the same command skips completed responses. A change to GPU model, software versions or the generator can require a separate run. Keep one writer per run. These are equivalent terminal commands for a single environment, repeated until each dataset is complete.

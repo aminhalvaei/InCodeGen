@@ -4,7 +4,7 @@
 
 Huang, Zhang, Harman, Du and Cui, [Measuring the Influence of Incorrect Code on Test Generation](https://doi.org/10.1145/3744916.3764532), pp. 156–168.
 
-**Current status** — [First GPU pilot reviewed](reports/pilot.md). All 15 responses reached the generation cap. Isolated scoring and full inference are pending. The numbers below are published targets. See the [roadmap](ROADMAP.md), [audit](docs/AUDIT.md) and [progress log](PROGRESS.md).
+**Current status** — [Pilot scored](reports/pilot.md). The three-task pilot passed 93/140 assertion groups and 1/15 complete suites. The numbers below are published targets. Full inference is pending. Next, run the [GPU batch benchmark](notebooks/benchmark.ipynb) using the [benchmark instructions](ROADMAP.md#batch-benchmark). See the [audit](docs/AUDIT.md) and [progress log](PROGRESS.md).
 
 ## Target row
 

@@ -18,6 +18,12 @@ Completed 15 generations on a Tesla T4 with the generator in commit `1f54a94`. A
 
 The [pilot review](reports/pilot.md) compares two extraction rules on identical responses. Isolated evaluation of the original suites is the next step. Keep the primary rule unchanged for comparability and report the leading-assertion variant separately. No full-grid accuracy result is available yet.
 
+## 2026-12-13 · Pilot execution and preparation for batching
+
+Ran both extraction rules on the saved outputs in isolated CPython WebAssembly guests. The first run exposed three false passes caused by indentation after a return. Fixed the boundary in the Docker and WebAssembly evaluators and repeated the evaluation. The primary rule passed 93/140 assertion groups and 1/15 suites, with zero timeouts. See the [analysis](reports/pilot.md) and [per-response CSV](reports/pilot_execution.csv).
+
+Prepared a separate batched generator and a benchmark comparing greedy decoding against batch size one. The original pilot generator remains unchanged. A tiny CPU model gave identical token sequences across single and batched inference. Eighteen tests passed and the Docker integration check was skipped. Next, measure output agreement, peak memory and throughput on a GPU. The local Docker engine failed to start, so the Docker integration check remains open.
+
 ## Template for the next update
 
 - Date, milestone, code commit and run identifier
