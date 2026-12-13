@@ -1,6 +1,23 @@
 # First Colab pilot · DeepSeek-Coder-6.7B-Instruct
 
-**Decision** — Keep the 15 saved outputs. Validate the existing scorer on these before launching 2,350 requests. The T4 handled the three selected tasks. The primary uncertainty is how to recover and score tests from long completions.
+**Decision** — Benchmark batching on the intended GPU before launching 2,350 requests. The three selected tasks validate the pipeline. Their accuracy cannot predict full Table 4 results.
+
+## Execution results
+
+| Primary rule | Passing assertion groups | Passing suites |
+|---|---:|---:|
+| HumanEval/0 | 24/31 (77.42%) | 0/5 |
+| MBPP 2 | 22/30 (73.33%) | 1/5 |
+| APPS 4801 | 47/79 (59.49%) | 0/5 |
+| Pooled pilot | **93/140 (66.43%)** | **1/15 (6.67%)** |
+
+These counts pool five prompt conditions per task. The only passing primary suite was MBPP P_T, which reproduced three examples already in the prompt. APPS P_T yielded no assertions and counted as a failed suite. There were no timeouts. All 15 individual pass counts agree with the static review.
+
+The [per-response results](pilot_execution.csv) keep the exploratory leading-assertion rule separate. It yielded 92/128 groups (71.88%) and 2/15 suites (13.33%). Its additional passing suite was APPS P_T, also copied from the prompt. The higher percentage comes with a smaller denominator and fewer passing groups.
+
+**Scoring correction.** The first execution returned 96 apparent passes. Three indented APPS P_T_CC assertions became part of the preceding function body after its return statement. No assertion executed in those cases. A module-level `pass` between the canonical implementation and each test now ends that indentation scope in both evaluators. The entire pilot was rerun after the fix. For the Docker evaluator, rebuild the image before scoring.
+
+**Environment.** Docker Desktop's Linux engine failed to start on the local Windows host. We used CPython 3.12.0 under Wasmtime 51.0.0, with a fresh guest per assertion group and per nonempty suite. Each guest has a 256 MiB memory limit and a five-second interruption timer. The guest receives no host directories, environment, streams or sockets. The three reference solutions use standard Python only, so the import prelude omits NumPy. Docker parity remains unverified. Use the Docker evaluator for the wider dataset.
 
 ## Run and budget
 
@@ -44,4 +61,13 @@ python -m rq11.pilot
 python -m rq11.pilot --leading
 ```
 
-Next, [run the isolated CPU evaluation](../ROADMAP.md#3-evaluate-the-pilot) on the same saved responses. Check the five malformed suites, the empty APPS extraction and the two off-target MBPP blocks against the resulting per-task records. Before scaling up, confirm memory use on a longer APPS prompt and update the time estimate using more than one task per dataset.
+To repeat execution, install the optional Wasmtime library in your project environment and download the [CPython WASI build](https://github.com/vmware-labs/webassembly-language-runtimes/releases/tag/python%2F3.12.0%2B20231211-040d5a6). The pilot runner verifies the binary's pinned SHA-256 before use. From the project root on Windows run the following.
+
+```powershell
+python -m pip install wasmtime==51.0.0
+New-Item -ItemType Directory -Force tmp | Out-Null
+curl.exe -fsSL "https://github.com/vmware-labs/webassembly-language-runtimes/releases/download/python/3.12.0%2B20231211-040d5a6/python-3.12.0.wasm" -o tmp/python.wasm
+python -m rq11.pilot_wasi
+```
+
+The [GPU benchmark](../notebooks/benchmark.ipynb) is the next experiment.
