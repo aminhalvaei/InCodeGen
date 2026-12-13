@@ -107,6 +107,9 @@ class ScoreTests(unittest.TestCase):
         result = score.docker_evaluate(score.IMAGE, "def double(x): return 2*x",
                                        block.splitlines(), block)
         self.assertEqual(result, {"tests": ["pass", "fail"], "suite": "fail"})
+        bad = "    assert False"
+        result = score.docker_evaluate(score.IMAGE, "def f():\n    return 0", [bad], bad)
+        self.assertEqual(result, {"tests": ["fail"], "suite": "fail"})
 
 
 if __name__ == "__main__":

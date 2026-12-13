@@ -28,7 +28,9 @@ if __name__ == "__main__":
     if not Path("/.dockerenv").exists():
         raise SystemExit("Use the Docker evaluator via python -m rq11.score.")
     job = json.load(sys.stdin)
-    setup = PRELUDE + job["reference"] + "\n"
+    # End the reference's indentation scope. Otherwise a malformed indented
+    # assertion can silently become unreachable code after the last return.
+    setup = PRELUDE + job["reference"] + "\npass\n"
     if outcome(setup) != "pass":
         raise RuntimeError("Canonical solution or import setup failed")
     results = [outcome(setup + test) for test in job["tests"]]
