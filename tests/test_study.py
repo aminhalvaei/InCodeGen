@@ -36,10 +36,11 @@ class StudyTests(unittest.TestCase):
         self.assertEqual(study.bodies(row)["P_CC"], row["canonical_solution"])
 
     def test_notebook_syntax(self):
-        notebook = json.loads((ROOT / "notebooks/pilot.ipynb").read_bytes())
-        for cell in notebook["cells"]:
-            if cell["cell_type"] == "code":
-                ast.parse("".join(cell["source"]))
+        for path in (ROOT / "notebooks").glob("*.ipynb"):
+            notebook = json.loads(path.read_bytes())
+            for cell in notebook["cells"]:
+                if cell["cell_type"] == "code":
+                    ast.parse("".join(cell["source"]))
 
     def test_checkpoints(self):
         with TemporaryDirectory() as folder:
