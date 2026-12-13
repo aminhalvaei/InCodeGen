@@ -1,0 +1,5 @@
+# Use the CUDA PyTorch installed by the notebook runtime. Record it per run.
+transformers==4.52.4
+tokenizers==0.21.4
+accelerate==1.7.0
+safetensors==0.5.3

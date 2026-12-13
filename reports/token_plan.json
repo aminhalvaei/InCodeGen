@@ -1,0 +1,20 @@
+{
+  "humaneval": {
+    "requests": 425,
+    "input_tokens": 111021,
+    "longest": 794,
+    "over_1024": 0
+  },
+  "mbpp": {
+    "requests": 1065,
+    "input_tokens": 264883,
+    "longest": 1033,
+    "over_1024": 1
+  },
+  "apps": {
+    "requests": 860,
+    "input_tokens": 451581,
+    "longest": 1903,
+    "over_1024": 83
+  }
+}
