@@ -4,7 +4,7 @@
 
 Huang, Zhang, Harman, Du and Cui, [Measuring the Influence of Incorrect Code on Test Generation](https://doi.org/10.1145/3744916.3764532), pp. 156–168.
 
-**Current status** — Inputs checked and prompts measured. Fresh inference and evaluation are pending. The numbers below are published targets. Follow the [roadmap](ROADMAP.md) for your first GPU session, [audit](docs/AUDIT.md) for methodological choices, and [progress log](PROGRESS.md) for supervisor updates.
+**Current status** — [First GPU pilot reviewed](reports/pilot.md). All 15 responses reached the generation cap. Isolated scoring and full inference are pending. The numbers below are published targets. See the [roadmap](ROADMAP.md), [audit](docs/AUDIT.md) and [progress log](PROGRESS.md).
 
 ## Target row
 

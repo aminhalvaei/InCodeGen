@@ -12,6 +12,12 @@
 
 **Next evidence.** Record the GitHub checks, any author clarification, 15 pilot responses, extraction review and a measured estimate of full-run cost.
 
+## 2026-12-13 · Colab pilot
+
+Completed 15 generations on a Tesla T4 with the generator in commit `1f54a94`. All expected input hashes matched. Generation took 22 minutes 46 seconds and peaked at 13.55 GiB of allocated GPU memory. All 15 responses reached the 1,024-token cap. The full grid would take about 60 GPU hours at these observed rates.
+
+The [pilot review](reports/pilot.md) compares two extraction rules on identical responses. Isolated evaluation of the original suites is the next step. Keep the primary rule unchanged for comparability and report the leading-assertion variant separately. No full-grid accuracy result is available yet.
+
 ## Template for the next update
 
 - Date, milestone, code commit and run identifier
