@@ -81,6 +81,8 @@ Check `runs/pilot/partial.csv` and `runs/pilot/scores/`. Hand-check several simp
 
 ## Batch benchmark
 
+**T4 follow-up, December 15.** Batch size two ran out of memory in the [128-token trial](reports/benchmark-128-t4.json). On Colab, use [t4_capacity.ipynb](notebooks/t4_capacity.ipynb) and the existing `rq11-benchmark.zip` in a fresh GPU runtime. Run all cells once and save `t4-capacity.json`. This tests one 1,903-token prompt at batch size one. If it generates all 1,024 tokens, the longest planned sequence fits in that session. An early stop leaves the maximum length untested. If memory runs out, try a GPU with more memory while keeping FP16 and the original generation limit. Check batching separately on the intended hardware.
+
 The [pilot results](reports/pilot.md) are ready. The next step is a GPU trial. Use a fresh private Colab or Kaggle runtime with [benchmark.ipynb](notebooks/benchmark.ipynb) and `rq11-benchmark.zip`. To rebuild the archive from your current working files use the command below. It excludes data, saved responses, credentials and weights.
 
 ```sh

@@ -24,6 +24,14 @@ Ran both extraction rules on the saved outputs in isolated CPython WebAssembly g
 
 Prepared a separate batched generator and a benchmark comparing greedy decoding against batch size one. The original pilot generator remains unchanged. A tiny CPU model gave identical token sequences across single and batched inference. Eighteen tests passed and the Docker integration check was skipped. Next, measure output agreement, peak memory and throughput on a GPU. The local Docker engine failed to start, so the Docker integration check remains open.
 
+## 2026-12-15 · Colab T4 throughput and memory
+
+Verified the [Colab report](reports/benchmark-128-t4.json) against the generator hash, study and model revisions, and the ordered fingerprint of 2,350 prompts. With FP16 greedy decoding at batch size one, all 16 requests reached 128 new tokens. The run generated 2,048 tokens in 131.067 seconds (15.63 tokens/s) with 13.669 GiB peak allocation. The longest input contained 1,903 tokens.
+
+Batch size two exhausted GPU memory. The report does not identify which pair failed. No speedup or cross-batch agreement could be measured. The baseline's empty change lists compare the baseline with itself. Keep the 1,024-token generation cap for the reproduction. Use the longer pilot's roughly 60 GPU hours as a planning estimate until more full-length timings are available.
+
+Next, run the [T4 capacity check](notebooks/t4_capacity.ipynb) on the longest input at batch size one. This is a feasibility check, separate from the accuracy dataset.
+
 ## Template for the next update
 
 - Date, milestone, code commit and run identifier

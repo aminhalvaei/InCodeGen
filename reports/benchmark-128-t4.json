@@ -1,0 +1,39 @@
+{
+  "environment": {
+    "model": "deepseek-ai/deepseek-coder-6.7b-instruct",
+    "revision": "e5d64addd26a6a1db0f9b863abf6ee3141936807",
+    "study_revision": "15d0fde535bb7ba85881cf7c5408e3dee385aac4",
+    "gpu": "Tesla T4",
+    "cuda": "13.0",
+    "torch": "2.14.1+cu130",
+    "transformers": "4.52.4",
+    "python": "3.13.18",
+    "dtype": "float16",
+    "do_sample": false,
+    "num_beams": 1,
+    "chat_template": false,
+    "truncation": false,
+    "padding_side": "left",
+    "generator_sha256": "dd2d7565d9982d1ea333fe7c315d8750eaf459500eac86dbb17a6d6226f37a5e",
+    "prompts_sha256": "232eb61773989b32fef6dfa2100d4e9b68ca23524b9ac87cee698e2cbc743fc9"
+  },
+  "max_new_tokens": 128,
+  "sample_size": 16,
+  "longest_input": 1903,
+  "trials": [
+    {
+      "batch_size": 1,
+      "status": "complete",
+      "seconds": 131.067,
+      "output_tokens": 2048,
+      "tokens_per_second": 15.63,
+      "peak_gib": 13.669,
+      "changed_responses": [],
+      "changed_blocks": []
+    },
+    {
+      "batch_size": 2,
+      "status": "out_of_memory"
+    }
+  ]
+}
