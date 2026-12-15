@@ -1,0 +1,22 @@
+{
+  "dataset": "apps",
+  "task_id": "4727",
+  "prompt": "P_T_CC",
+  "input_sha256": "560885e5cca7ff9016e0d5a26a9ddac24086dc22e30ba3110dbed2e9845810c8",
+  "model": "deepseek-ai/deepseek-coder-6.7b-instruct",
+  "revision": "e5d64addd26a6a1db0f9b863abf6ee3141936807",
+  "study_revision": "15d0fde535bb7ba85881cf7c5408e3dee385aac4",
+  "gpu": "Tesla T4",
+  "gpu_gib": 14.56317138671875,
+  "torch": "2.14.1+cu130",
+  "transformers": "4.52.4",
+  "cuda": "13.0",
+  "dtype": "float16",
+  "batch_size": 1,
+  "max_new_tokens": 1024,
+  "input_tokens": 1903,
+  "status": "out_of_memory",
+  "failed_stage": "generate",
+  "peak_gib": 13.96,
+  "reserved_gib": 14.42
+}

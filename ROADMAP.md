@@ -81,15 +81,23 @@ Check `runs/pilot/partial.csv` and `runs/pilot/scores/`. Hand-check several simp
 
 ## Batch benchmark
 
-**T4 follow-up, December 15.** Batch size two ran out of memory in the [128-token trial](reports/benchmark-128-t4.json). On Colab, use [t4_capacity.ipynb](notebooks/t4_capacity.ipynb) and the existing `rq11-benchmark.zip` in a fresh GPU runtime. Run all cells once and save `t4-capacity.json`. This tests one 1,903-token prompt at batch size one. If it generates all 1,024 tokens, the longest planned sequence fits in that session. An early stop leaves the maximum length untested. If memory runs out, try a GPU with more memory while keeping FP16 and the original generation limit. Check batching separately on the intended hardware.
+**T4 result, December 15.** Batch size two exhausted memory in the [128-token trial](reports/benchmark-128-t4.json). Even size one ran out during the [longest-prompt check](reports/t4-capacity.json) at the paper's 1,024-token limit. Keep all tasks and the original configuration. Use a larger GPU for the full run.
 
-The [pilot results](reports/pilot.md) are ready. The next step is a GPU trial. Use a fresh private Colab or Kaggle runtime with [benchmark.ipynb](notebooks/benchmark.ipynb) and `rq11-benchmark.zip`. To rebuild the archive from your current working files use the command below. It excludes data, saved responses, credentials and weights.
+On a 24 GiB or larger GPU, repeat the [capacity notebook](notebooks/t4_capacity.ipynb) with the same ZIP. The notebook reads the actual GPU name. Rename the downloaded JSON for the new device so the T4 evidence stays intact. For a terminal-only GPU server, the command below tests the same longest prompt after setup. Run it in a fresh directory distinct from the main run. The generator sorts inputs longest first.
+
+```sh
+python -m rq11.batch generate --run runs/capacity-large --batch-size 1 --batches 1
+```
+
+Verify the saved record has APPS 4727, P_T_CC, 1,903 input tokens and 1,024 output tokens. Earlier termination leaves the worst-case memory requirement untested. If successful, benchmark the same hardware before launching full inference.
+
+For a notebook runtime, use [benchmark.ipynb](notebooks/benchmark.ipynb) and `rq11-benchmark.zip` on the larger GPU. To rebuild the archive from your current working files use the command below. It excludes data, saved responses, credentials and weights.
 
 ```sh
 python -m rq11.package_benchmark
 ```
 
-The notebook compares single-prompt and batched inference on the 15 pilot prompts plus the longest input. Run the default 128-token screen first. On a T4, try batch size two. On the intended 48 GB GPU, try 2, 4, 8 and 16. The benchmark records throughput, PyTorch peak allocated memory, and which decoded outputs and extracted blocks changed. It stops on GPU memory exhaustion. Download `benchmark-128.json` even if a larger batch fails.
+The notebook compares single-prompt and batched inference on the 15 pilot prompts plus the longest input. Run the 128-token screen first. On a 48 GB GPU, try 2, 4, 8 and 16. The benchmark records throughput, PyTorch peak allocated memory, and which decoded outputs and extracted blocks changed. It stops on GPU memory exhaustion. Download `benchmark-128.json` even if a larger batch fails.
 
 Repeat with 1,024 tokens for a candidate batch size on the intended hardware before scaling up. Compare full-length outputs and review every difference. For strict comparability, retain batch size one if results change. The 16 prompts cannot guarantee equality across the full dataset. Keep changed configurations in separate folders.
 

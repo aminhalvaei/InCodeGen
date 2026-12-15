@@ -30,7 +30,11 @@ Verified the [Colab report](reports/benchmark-128-t4.json) against the generator
 
 Batch size two exhausted GPU memory. The report does not identify which pair failed. No speedup or cross-batch agreement could be measured. The baseline's empty change lists compare the baseline with itself. Keep the 1,024-token generation cap for the reproduction. Use the longer pilot's roughly 60 GPU hours as a planning estimate until more full-length timings are available.
 
-Next, run the [T4 capacity check](notebooks/t4_capacity.ipynb) on the longest input at batch size one. This is a feasibility check, separate from the accuracy dataset.
+### Longest input at the paper's output limit
+
+The [capacity check](reports/t4-capacity.json) matched the APPS 4727 P_T_CC prompt hash, model and study revisions, and the previous Colab environment. On a Tesla T4 with 14.56 GiB, the FP16 model loaded but ran out of memory during generation with a single 1,903-token prompt and a 1,024-token output limit. PyTorch reported 13.96 GiB peak allocation and 14.42 GiB peak reservation. The failure point in generated tokens is unknown. This is a hardware feasibility test and contributes no observation to accuracy.
+
+Next, repeat this request with more GPU memory and benchmark batching on that device. Keep the original precision, prompts and output limit. The earlier 60-hour estimate concerns throughput only and assumes that every request can finish.
 
 ## Template for the next update
 

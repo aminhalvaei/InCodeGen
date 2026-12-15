@@ -4,7 +4,7 @@
 
 Huang, Zhang, Harman, Du and Cui, [Measuring the Influence of Incorrect Code on Test Generation](https://doi.org/10.1145/3744916.3764532), pp. 156–168.
 
-**Current status** — [Pilot scored](reports/pilot.md). The [T4 benchmark](reports/benchmark-128-t4.json) completed at batch size one and ran out of GPU memory at size two. Next, run the [single-prompt capacity check](notebooks/t4_capacity.ipynb) with the same benchmark ZIP. Full inference is pending. The numbers below are published targets. See the [roadmap](ROADMAP.md#batch-benchmark), [audit](docs/AUDIT.md) and [progress log](PROGRESS.md).
+**Current status** — [Pilot scored](reports/pilot.md). The [longest prompt](reports/t4-capacity.json) exhausted Colab T4 memory during generation at batch size one. The next step is a [capacity and batching check on a larger GPU](ROADMAP.md#batch-benchmark). Full inference is pending. The numbers below are published targets. See the [audit](docs/AUDIT.md) and [progress log](PROGRESS.md).
 
 ## Target row
 
