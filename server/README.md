@@ -39,6 +39,55 @@ partial files and verifies Git blob IDs and SHA-256 hashes against the pinned
 revision. Only upload completed assets. Never upload the entire repository,
 virtual environments, SSH keys, or the pilot run.
 
+## Hand off SSH access
+
+After the VM is issued, get its SSH username, address, port, host key
+fingerprint and exact expiry with timezone. Keep provider credentials, SSH
+passwords, key files, passphrases and verification codes out of chat.
+If you already have working SSH agent access, skip the key setup.
+
+For a new password-based VM, run this once in your laptop terminal. Replace
+both placeholders. Verify the fingerprint through the provider before
+accepting the host key. Enter the password only at the SSH prompt.
+
+```bash
+bash server/connect.sh USER@HOST 22
+```
+
+This creates or reuses a dedicated key in `~/.ssh/rq11_4090`, adds it to
+your current SSH agent for 12 hours and installs the public key on the VM.
+It does not change the provider account. A client sharing this agent can
+use the key while unlocked. To reload it use `ssh-add -t 12h ~/.ssh/rq11_4090`.
+To unload it use `ssh-add -d ~/.ssh/rq11_4090`. Unloading does not revoke
+the public key on the VM. Remove the matching line from authorized_keys
+when finished if the VM will remain active. Keep an alternative login.
+
+Once SSH works, give the operator the SSH destination, port and rental
+expiry only. The operator must have access to the same agent and network.
+Privileged prompts may need your input locally.
+
+## Live monitoring
+
+After upload, run this in another laptop terminal, substituting your
+actual destination, port and expiration. Omit the last argument to hide
+the countdown.
+
+```bash
+bash server/watch.sh USER@HOST 22 YYYY-MM-DDTHH:MM+03:30
+```
+
+The display refreshes every 30 seconds. Ctrl+C closes the display only.
+Use `python3 -m server.monitor` in the VM project directory for a snapshot.
+The monitor uses SSH without a web port. For live logs on the VM run
+`tmux attach -r -t rq11` in a separate SSH session. Detach with Ctrl+B then D.
+Full logs stay in `logs/`. The latest step may pass while later steps are
+pending. An interrupted or failed step needs investigation. The monitor
+estimates remaining generation time from saved records, excluding setup,
+interruptions, downloads and scoring. Counts are provisional until verified.
+A server archive still needs to be downloaded and checked on the laptop.
+Expiry is supplied manually. The monitor neither polls billing nor renews
+the rental. It displays warnings only while open.
+
 ## Connect and upload
 
 On the **laptop**, replace the destination and port with the issued values.
@@ -160,3 +209,32 @@ docker build -t rq11-evaluator:local evaluator
 RQ11_DOCKER=1 python3 -m unittest discover -s tests
 python3 -m rq11.score --run runs/4090-final/runs/full
 ```
+
+## Graphical dashboard
+
+Open `server/dashboard.html` directly on the laptop to explore simulated data
+offline. Use the Simulation menu to try a stall, failure, low remaining rental
+time or completion. Alternatively run `python3 -m server.dashboard` and open
+http://127.0.0.1:8765/ in a browser. Pause view freezes only the display.
+
+After uploading the latest package, start the SSH version on the laptop
+with the actual expiry. Choose a different local port if the demo is running.
+
+```bash
+python3 -m server.dashboard --ssh USER@HOST --port 22 --listen 8766 --until YYYY-MM-DDTHH:MM+03:30
+```
+
+Open http://127.0.0.1:8766/ and check for **SSH monitor**. Verify your
+host key and unlock your SSH key first. The server binds to loopback only.
+It polls every 30 seconds, retaining about one hour of measurements in
+memory while running. The charts start empty. Throughput uses new output
+tokens divided by their recorded generation time between samples. Time
+remaining extrapolates the mean per response and excludes setup and transfer.
+Only selected progress lines appear in the activity log. No raw completions
+or full installer logs are sent to the browser. A listed server archive
+still needs to be downloaded and verified. Disconnect warnings preserve
+the last readings. Ctrl+C in the dashboard terminal stops monitoring only.
+
+Run `node tests/dashboard.mjs` on a laptop with Node 22+ and Google Chrome
+to exercise the offline page, mocked SSH responses and narrow layouts.
+Preview images are written under `dist/`.

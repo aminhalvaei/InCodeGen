@@ -1,3 +1,4 @@
+import sys
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -74,3 +75,50 @@ class ServerTests(unittest.TestCase):
                 check.gate(2, "full")
                 with self.assertRaises(ValueError):
                     check.gate(1, "full")
+
+
+@unittest.skipUnless(sys.platform.startswith("linux"), "Linux rental monitor")
+class MonitorTests(unittest.TestCase):
+    def test_partial_progress(self):
+        from server import monitor
+        with TemporaryDirectory() as temp:
+            path = Path(temp)
+            generate.save(path / "good.json", dict(dataset="apps", seconds=3, output_tokens=120))
+            (path / "bad.json").write_text("{")
+            (path / "partial.tmp").write_text("{")
+            counts, seconds, tokens, latest, bad = monitor.progress(path)
+            self.assertEqual((counts["apps"], seconds, tokens, bad), (1, 3, 120, 1))
+            self.assertIsNotNone(latest)
+
+    def test_lock(self):
+        import fcntl
+        from server import monitor
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "lock"
+            with path.open("w") as stream, patch.object(monitor, "Path", return_value=path):
+                fcntl.flock(stream, fcntl.LOCK_EX)
+                self.assertTrue(monitor.active())
+            with patch.object(monitor, "Path", return_value=path):
+                self.assertFalse(monitor.active())
+
+
+@unittest.skipUnless(sys.platform.startswith("linux"), "Linux rental monitor")
+class TelemetryTests(unittest.TestCase):
+    def test_log_allowlist(self):
+        from server import telemetry
+        with TemporaryDirectory() as temp:
+            path = Path(temp)
+            (path / "setup.log").write_text("password=secret\nBatch 2/10 | session ETA 1.5 min\n"
+                                            "Checking config.json (760 bytes)\nRaw response: xyz\n")
+            with patch.object(telemetry, "Path", return_value=path):
+                self.assertEqual(telemetry.events(), ["Checking config.json (760 bytes)",
+                                                     "Batch 2/10 | session ETA 1.5 min"])
+
+    def test_gpu_snapshot(self):
+        from server import telemetry
+        with patch.object(telemetry.subprocess, "check_output",
+                          return_value="RTX 4090, 98, 18240, 24564, 71, [N/A]\n"):
+            gpu = telemetry.gpu()
+        self.assertEqual(gpu["load"], 98)
+        self.assertEqual(gpu["capacity"], 24564)
+        self.assertIsNone(gpu["power"])

@@ -14,7 +14,19 @@ esac
 exec 9>.run.lock
 flock -n 9 || { echo "Another step is running. Check tmux and logs."; exit 1; }
 mkdir -p logs runs
-exec > >(tee -a "logs/$(date -u +%Y%m%dT%H%M%SZ)-$step.log") 2>&1
+start=$(date +%s)
+log="logs/$(date -u +%Y%m%dT%H%M%SZ)-$step.log"
+save_status() {
+    printf '%s %s %s %s\n' "$step" "$start" "$1" "$log" > logs/status.tmp
+    mv logs/status.tmp logs/status
+}
+finish() {
+    local rc=$?
+    if (( rc == 0 )); then save_status passed; else save_status "FAILED(exit=$rc)"; fi
+}
+trap finish EXIT
+save_status running
+exec > >(tee -a "$log" 9>&-) 2>&1
 sha256sum --quiet -c SHA256SUMS
 export PYTHONUNBUFFERED=1 HF_HUB_CACHE="$PWD/assets/hub" HF_HUB_OFFLINE=1
 export TOKENIZERS_PARALLELISM=false OMP_NUM_THREADS=2
