@@ -18,6 +18,10 @@ The model is [DeepSeek-Coder-6.7B-Instruct](https://huggingface.co/deepseek-ai/d
 
 T means task description, CC correct code, and IC the supplied incorrect attempt. Each task appears under all five conditions. **All generated tests are checked against the canonical solution**, even when the prompt contains incorrect code.
 
+## RTX 4090 rental
+
+Use the [Ubuntu 24.04 server guide](server/README.md) to build the private upload, optionally stage dependencies and model files, benchmark, resume generation and verify backups.
+
 ## Start here
 
 From the repository root with Python 3.11 or 3.12, run the CPU checks. No extra packages or paid API are required. The first command downloads four files from the [authors' pinned revision](https://github.com/huangd1999/EmpiricalStudyofTestGeneration/tree/15d0fde535bb7ba85881cf7c5408e3dee385aac4) and verifies their SHA-256 hashes. Subsequent runs use the local cache.
