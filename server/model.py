@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import time
 
 from rq11 import study
 
@@ -32,13 +33,23 @@ def stage(root, check=False):
         if check or path.exists():
             raise ValueError(f"Missing or invalid {path}. Move any corrupt file aside and retry.")
         part = path.with_suffix(path.suffix + ".part")
-        if not part.exists() or part.stat().st_size < size:
-            subprocess.run(["curl", "--fail", "--silent", "--show-error", "--location",
-                            "--proto", "=https", "--retry", "4", "--connect-timeout", "30",
-                            "--speed-limit", "1024", "--speed-time", "90", "--continue-at", "-",
-                            "--output", str(part),
-                            f"https://huggingface.co/{study.MODEL}/resolve/{study.MODEL_REV}/{name}"],
-                           check=True)
+        # Restart curl so each retry uses the current file length and a fresh redirect.
+        failures = 0
+        while not part.exists() or part.stat().st_size < size:
+            offset = part.stat().st_size if part.exists() else 0
+            result = subprocess.run([
+                "curl", "--http1.1", "--fail", "--silent", "--show-error", "--location",
+                "--proto", "=https", "--connect-timeout", "30", "--speed-limit", "1024",
+                "--speed-time", "90", "--continue-at", "-", "--output", str(part),
+                f"https://huggingface.co/{study.MODEL}/resolve/{study.MODEL_REV}/{name}"])
+            if result.returncode == 0:
+                break
+            saved = part.stat().st_size if part.exists() else 0
+            failures = 0 if saved > offset else failures + 1
+            if failures >= 12 or result.returncode not in {5, 6, 7, 16, 18, 22, 28, 35, 52, 55, 56, 92}:
+                result.check_returncode()
+            print(f"Transfer interrupted. Resuming {name} at {saved:,} bytes.", flush=True)
+            time.sleep(min(60, 3 * 2**failures))
         if not valid(part, size, digest):
             raise ValueError(f"Bad download. Check or move aside {part} and retry.")
         part.replace(path)
