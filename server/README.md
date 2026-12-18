@@ -238,3 +238,96 @@ the last readings. Ctrl+C in the dashboard terminal stops monitoring only.
 Run `node tests/dashboard.mjs` on a laptop with Node 22+ and Google Chrome
 to exercise the offline page, mocked SSH responses and narrow layouts.
 Preview images are written under `dist/`.
+
+## Three-batch experiment on the rented VM
+
+The December 18 run uses the same FP16 model, 1,024-token limit, ordered inputs
+and fixed batch membership across restarts. Batch 4 runs first. After a successful
+full run and verification, the queue moves its directory to `runs/batch-4`,
+repeats for `runs/batch-2`, and restores the 13 saved batch-1 responses
+from `runs/paused-batch1` to `runs/full`. Batch 1 finishes in `runs/full`.
+The original per-run checks still apply. The comparison allows exactly the
+observed 1,024-token changes in both responses and extracted blocks for the
+two larger sizes. The screening results must remain unchanged.
+The queue runs in `rq11-queue`, with output in `logs/sequence.log`.
+Check `runs/sequence.json` for the terminal state. If interrupted, inspect
+the error first. The same command resumes the current batch without mixing
+manifests. Only start this after the initial ten-batch trial and while a full
+generation is running or when no other generator is running.
+
+```bash
+python3 -u -m server.sequence
+```
+
+Scoring uses an independent CPU process in `rq11-score`, outside the inference
+environment. The December 18 setup uses wasmtime 51.0.0 in `.eval` and the
+hash-checked pilot CPython WASI binary `python.wasm` in the project root.
+These are separate from the private upload archive. Keep the two environments
+and versions unchanged when resuming.
+
+```bash
+nice -n 10 .eval/bin/python -u -m rq11.compare_batches
+```
+
+Each assertion group and whole suite is run separately in a fresh guest with
+no preopened files, network access or inherited environment. All 470 canonical
+setups must pass. NumPy is unavailable in this evaluator. Mentions in extracted
+blocks are counted for review. WASI behavior and runtime limits may affect results.
+The signed differences use the paper's published, rounded values. Test accuracy
+pools assertion groups. Task accuracy counts fully passing suites. Each MAE is
+the unweighted mean of the 15 absolute differences for that level. All three
+pairings use matched task IDs and conditions, with signed differences A minus B.
+Benchmark change counts are diagnostic only. The final comparison uses full runs.
+
+Follow `logs/compare.log` and `comparison/progress.json` while scoring.
+After validation of all 7,050 files, retrieve `rq11-comparisons.tar.gz` and
+its SHA-256 sidecar plus the final `rq11-results-*.tar.gz` and checksum.
+The comparisons archive contains `comparison/report.md`, `summary.csv`,
+`paper.csv`, `pairs.csv`, `overall.csv` and the per-response scores. The
+results archive contains the raw outputs and manifests. Keep both private.
+
+While the laptop stays online with working SSH access, the optional one-shot
+collector waits for the final scoring archive for up to 60 hours. It checks
+every five minutes, verifies both private archives and copies only the
+aggregate report files from the comparison archive into
+`runs/4090-comparison/`. Re-run after shutdown with a working SSH session.
+
+```bash
+python3 -m server.collect USER@HOST --port 22 --wait
+```
+
+With a pre-existing OpenSSH master add `--control dist/session/ssh`.
+
+## Per-batch delivery
+
+The separate VM process `python3 -m server.batch_reports` in tmux session
+`rq11-reports` watches for the verified batch directories every 20 seconds.
+It publishes `exports/batch-N/responses.tar.gz` after generation, then
+`evaluation.tar.gz` when all 2,350 independently scored files match the
+original response hashes. Each archive has a SHA-256 sidecar. Scoring uses
+the existing `rq11-score` process and requires no second execution of tests.
+See `logs/reports.log` for publication status.
+
+On the laptop, `rq11-collect-batches.service` is a temporary user service.
+It polls every 30 seconds for up to 60 hours, exiting once all six archives
+have been verified. In `runs/4090-comparison/batch-N/`, open `report.md`
+for the 15 Table 4 cells and `paper.csv` for counts, timeouts and deltas.
+Keep the raw responses and detailed scores private. To resume after a reboot,
+reconnect SSH and start the collector from the repository root with the
+working destination and optional control socket.
+
+```bash
+python3 -m server.collect_batches USER@HOST --control dist/session/ssh
+```
+
+### Optional Wi-Fi access
+
+By default the dashboard only listens on loopback. On trusted Wi-Fi, find the
+laptop's current address and prefix with `ip -br -4 addr`. Add the exact value
+to the dashboard command, for example `--listen 8766 --lan 172.20.10.2/28`.
+Open `http://172.20.10.2:8766/` from devices on that subnet. Localhost keeps
+working. Anyone on the permitted subnet can read the monitoring data over
+unencrypted HTTP. No password is required. Do not forward the port.
+The laptop must stay awake with SSH connected. Restart with the new address
+if DHCP or networks change. For the temporary user service, stop with
+`systemctl --user stop rq11-dashboard`. This leaves the GPU job running.
