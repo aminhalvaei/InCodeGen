@@ -8,7 +8,7 @@ from rq11 import study
 FILES = """
 requirements-gpu.txt targets.csv reports/audit.json reports/token_plan.json
 reports/t4-capacity.json rq11/__init__.py rq11/batch.py rq11/generate.py
-rq11/score.py rq11/study.py tests/test_batch.py tests/test_study.py
+rq11/score.py rq11/study.py rq11/compare_batches.py rq11/pilot.py rq11/pilot_wasi.py server/sequence.py server/batch_reports.py tests/test_batch.py tests/test_study.py
 server/__init__.py server/model.json server/model.py server/requirements.txt
 server/run.sh server/monitor.py server/telemetry.py server/check.py server/README.md
 """.split()

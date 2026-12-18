@@ -30,6 +30,21 @@ def events():
                       r"Verified 2350 response files and prompt hashes|"
                       r"Setup complete\. Inference uses only local files\.|"
                       r"APPS 4727 P_T_CC passed with 1,903 input and 1,024 output tokens")
+    if Path("comparison/evaluation.json").is_file():
+        generated, scored = [], []
+        for batch in (4, 2, 1):
+            folder = Path(f"runs/batch-{batch}")
+            if not folder.exists():
+                folder = Path("runs/paused-batch1" if batch == 1 and Path("runs/paused-batch1").exists() else "runs/full")
+            manifest = folder / "manifest.json"
+            n = 0
+            if manifest.exists() and json.loads(manifest.read_bytes())["batch_size"] == batch:
+                n = len(list((folder / "responses").glob("*.json")))
+            generated.append(f"B{batch} {n:,}")
+            scored.append(f"B{batch} {len(list(Path(f'comparison/batch-{batch}').glob('*.json'))):,}")
+        result += ["Generated  ·  " + "  /  ".join(generated), "Scored  ·  " + "  /  ".join(scored)]
+        if Path("comparison/report.md").exists():
+            result.insert(0, "Batch comparisons and Table 4 report ready")
     for path in sorted(Path("logs").glob("*.log"), reverse=True)[:5]:
         with path.open("rb") as f:
             f.seek(max(0, path.stat().st_size - 16384))

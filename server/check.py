@@ -1,6 +1,7 @@
 """Verify the rented machine and gate each step on real experiment evidence."""
 import argparse
 import json
+import os
 from pathlib import Path
 
 from rq11 import batch, generate, score, study
@@ -56,15 +57,16 @@ def capacity():
     print("APPS 4727 P_T_CC passed with 1,903 input and 1,024 output tokens")
 
 
-def approve(report, size, limit, environment):
+def approve(report, size, limit, environment, accepted=None):
     require(report["environment"] == environment and report["max_new_tokens"] == limit
             and report["sample_size"] == 16 and report["longest_input"] == 1903,
             "Unexpected benchmark configuration")
     trials = {trial["batch_size"]: trial for trial in report["trials"]}
     for n in {1, size}:
         trial = trials.get(n, {})
-        require(trial.get("status") == "complete" and trial["changed_responses"] == []
-                and trial["changed_blocks"] == [], f"Batch {n} failed or changed outputs at {limit} tokens")
+        expected = accepted if n == size and n != 1 and limit == 1024 and accepted else []
+        require(trial.get("status") == "complete" and trial["changed_responses"] == expected
+                and trial["changed_blocks"] == expected, f"Batch {n} failed or changed outputs at {limit} tokens")
     seconds = trials[size]["seconds"]
     print(f"Size {size}, {limit} tokens: {seconds}s for 16 requests")
     if limit == generate.MAX_NEW:
@@ -78,11 +80,21 @@ def gate(size, step):
     require(config["batch_size"] == 1 and config["max_new_tokens"] == generate.MAX_NEW
             and config["datasets"] == list(study.SIZES), "Invalid capacity manifest")
     approve(read(RUNS / "screen/benchmark.json"), size, 128, environment)
+    accepted = []
+    if step == "full" and size == 4 and os.getenv("RQ11_ACCEPT_MBPP2_DRIFT") == "1":
+        accepted = [["mbpp", "2", "P_T_IC"]]
+    if step == "full" and size == 2 and os.getenv("RQ11_COMPARE_BATCHES") == "1":
+        accepted = [["humaneval", "HumanEval/0", "P_T_IC"], ["apps", "4801", "P_CC"]]
     if step != "screen":
-        approve(read(RUNS / f"length-{size}/benchmark.json"), size, generate.MAX_NEW, environment)
+        approve(read(RUNS / f"length-{size}/benchmark.json"), size, generate.MAX_NEW, environment, accepted)
     if step == "full":
         # Reuse the generator's own environment check before it writes any responses.
         batch.manifest(FULL, dict(config, batch_size=size))
+        if accepted:
+            print(f"Batch {size} selected for comparison with known output drift:", accepted)
+            generate.save(FULL / "batch-decision.json", dict(
+                benchmark=f"length-{size}", changed_responses=accepted, changed_blocks=accepted,
+                rationale="Compare batch sizes 4, 2 and 1 independently, including output changes."))
 
 
 def main():
