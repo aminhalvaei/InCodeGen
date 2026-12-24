@@ -1,6 +1,6 @@
 # From project setup to a defensible Table 4 comparison
 
-Work through the milestones in order. Push at each checkpoint so your supervisor can review the evidence while the work is in progress.
+The Python RQ1.1 replication and sensitivity analysis are complete. See the [final report](reports/final-report.md). Open research questions include historical prompt reconstruction, validation of precomputed assertions and a possible C-language extension. The original plan and rerun instructions follow.
 
 | Milestone | What you do | Evidence to push |
 |---|---|---|

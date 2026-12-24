@@ -4,7 +4,9 @@
 
 Huang, Zhang, Harman, Du and Cui, [Measuring the Influence of Incorrect Code on Test Generation](https://doi.org/10.1145/3744916.3764532), pp. 156–168.
 
-**Current status** — [Pilot scored](reports/pilot.md). The [longest prompt](reports/t4-capacity.json) exhausted Colab T4 memory during generation at batch size one. The next step is a [capacity and batching check on a larger GPU](ROADMAP.md#batch-benchmark). Full inference is pending. The numbers below are published targets. See the [audit](docs/AUDIT.md) and [progress log](PROGRESS.md).
+**Study complete.** The [final report](reports/final-report.md) covers 7,050 baseline generations and 1,148 changed inputs. At batch size 4, revised scoring reduced mean absolute error from 8.45 to 7.51 percentage points for test accuracy and from 7.37 to 7.00 for task accuracy. Most of the test-level gain came from APPS with descriptions alone.
+
+Compare the [baseline](reports/rq11/results.md), [prompt changes](reports/rq11/prompt-sensitivity.md), [scoring changes](reports/rq11/evaluation-sensitivity.md) and [combined results](reports/rq11/combined-analysis.md). The table below lists the published targets.
 
 ## Target row
 

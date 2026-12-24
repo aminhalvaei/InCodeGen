@@ -1,5 +1,9 @@
 # Supervisor progress log
 
+## 2026-12-21 · RQ1.1 analysis complete
+
+Completed three RTX 4090 baseline runs and the batch-4 prompt study. Evaluated 16 scoring configurations and compared 128 prompt and scoring combinations at batch 4. The [final report](reports/final-report.md) documents the remaining APPS and code-only discrepancies.
+
 ## 2026-12-13 · Project initialization
 
 **Question.** How closely does DeepSeek-Coder-6.7B-Instruct reproduce the 30 accuracy percentages reported in ICSE 2026 Table 4?
